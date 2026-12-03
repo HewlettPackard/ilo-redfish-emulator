@@ -1,6 +1,6 @@
 # BSD 3-Clause License
 #
-# Copyright 2022 Hewlett Packard Enterprise Development LP
+# Copyright 2022, 2026 Hewlett Packard Enterprise Development LP
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions are met:
@@ -707,8 +707,6 @@ class Loader:
 
         # List of all of the paths with serial numbers we want to randomize
         foundSNs = {}
-        network_port_wwn = {}
-        network_port_wwpn = {}
         base = self.resource_dictionary.get_resource('')
         if 'Chassis' in base:
             chassisCollection = self.resource_dictionary.get_resource('Chassis')
@@ -752,6 +750,8 @@ class Loader:
                                     foundSNs[sn] = rndSN
                                     page['SerialNumber'] = rndSN
                             if 'Model' in page and 'FC' in page['Model']: # only randomize WW(P)N for Fibre Channel adapters
+                                network_port_wwn = {}
+                                network_port_wwpn = {}
                                 logging.info("Detected Fibre Channel network adapter %s" % adapter_id)
                                 if 'NetworkPorts' in page:
                                     url = page['NetworkPorts']['@odata.id'].replace('/redfish/v1/', '')
@@ -778,6 +778,8 @@ class Loader:
                                             port_id = url.split('/')[-1]
                                             port = self.resource_dictionary.get_resource(url)
                                             settings = self.resource_dictionary.get_resource(url + '/Settings')
+                                            if port_id not in network_port_wwn:
+                                                network_port_wwn[port_id] = self.generate_wwn()
                                             logging.info("Setting dynamic WWN for adapter %s and port %s to %s" % (adapter_id, port_id, network_port_wwn[port_id]))
                                             if "AssociatedMACAddresses" in port["Ethernet"] and len(port["Ethernet"]["AssociatedMACAddresses"]) > 0:
                                                 port["Ethernet"]["AssociatedMACAddresses"][0] = network_port_wwn[port_id]
