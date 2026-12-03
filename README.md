@@ -139,5 +139,15 @@ Password: root_password
 ## Disclaimer
 This emulator is provided for development and testing purposes only and is not officially supported by HPE. It is not a substitute for testing with actual HPE hardware. The emulated BMC behavior may not reflect all edge cases or advanced features of production iLO systems. Use at your own risk.
 
+## Regression tests
+
+With the dependencies in `src/requirements.txt` installed, run:
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+The tests use local mockups and Flask's test client; they do not contact physical servers.
+
 ## Credit
 The HPE iLO Redfish Interface Emulator is based on Cray's CSM Redfish Interface Emulator (https://github.com/Cray-HPE/csm-redfish-interface-emulator), which is based on DMTF's [Redfish Interface Emulator] (https://github.com/DMTF/Redfish-Interface-Emulator).
